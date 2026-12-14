@@ -2,14 +2,19 @@
 
 [![CI](https://github.com/devilnevecry/stegacrypt/actions/workflows/ci.yml/badge.svg)](https://github.com/devilnevecry/stegacrypt/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![Version](https://img.shields.io/github/v/tag/devilnevecry/stegacrypt?label=version&sort=semver)
 ![License](https://img.shields.io/badge/license-GPL--3.0-green)
 
 Консольная утилита, которая **шифрует сообщение открытым ключом получателя и прячет его в PNG-картинке**.
 Снаружи это обычная картинка, а прочитать сообщение сможет только владелец закрытого ключа.
 
-```text
-сообщение ──AES-256-GCM──▶ шифртекст ─┐
-случайный ключ AES ──RSA-OAEP──▶ обёрнутый ключ ─┴▶ нагрузка ──LSB──▶ secret.png
+```mermaid
+flowchart LR
+    M["Сообщение"] -->|"AES-256-GCM, случайный ключ"| CT["Шифртекст + тег GCM"]
+    K["Случайный ключ AES"] -->|"RSA-OAEP, SHA-256, открытый ключ получателя"| WK["Обёрнутый ключ"]
+    CT --> P["Payload: заголовок + обёрнутый ключ + nonce + шифртекст"]
+    WK --> P
+    P -->|"LSB по каналам R/G/B, равномерный шаг"| IMG["secret.png"]
 ```
 
 ## Возможности
@@ -72,6 +77,22 @@ $ stegacrypt decrypt -i secret.png -k bob_private.key
 
 > Отправляйте `secret.png` **как файл или документ**. Мессенджеры, которые пережимают картинки («отправить как фото»), разрушают спрятанные данные.
 
+## Как это работает
+
+Обмен ключами и сообщениями не требует сервера: публичный ключ передаётся любым
+каналом, картинка — как файл. Секретным остаётся только закрытый ключ получателя.
+
+```mermaid
+sequenceDiagram
+    participant B as Боб — получатель
+    participant A as Алиса — отправитель
+    B->>B: stegacrypt keygen bob (пароль, права 0600)
+    B->>A: bob_public.key — открытый ключ, не секрет
+    A->>A: AES-GCM + RSA-OAEP + LSB → secret.png
+    A->>B: secret.png как файл/документ, без пережатия
+    B->>B: stegacrypt decrypt, пароль → исходное сообщение
+```
+
 ## Команды
 
 | Команда | Что делает |
@@ -116,6 +137,13 @@ $ stegacrypt decrypt -i secret.png -k bob_private.key
 
 Закрытые ключи нельзя коммитить: `*.key` добавлен в `.gitignore`.
 
+### Дорожная карта формата (не реализовано)
+
+- Опциональная подпись отправителя (Ed25519) — сейчас любой владелец открытого
+  ключа может создать сообщение «от кого угодно».
+- Multi-recipient: обёртка одного AES-ключа на нескольких получателей в одном payload.
+- Оба пункта потребуют версии формата v3 и обратной совместимости на чтение v2.
+
 ## Формат данных
 
 Для любопытных и для тех, кто захочет написать совместимую реализацию. Все числа big-endian.
@@ -157,6 +185,9 @@ python -m pip install -e '.[dev]'
 ruff check src tests
 pytest
 ```
+
+Ожидаемый результат: 45 passed, 1 skipped (POSIX-тест прав доступа к ключу
+пропускается на Windows), ruff без замечаний.
 
 ```text
 src/stegacrypt/
