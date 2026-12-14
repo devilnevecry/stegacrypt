@@ -1,7 +1,7 @@
 # stegacrypt
 
 [![CI](https://github.com/devilnevecry/stegacrypt/actions/workflows/ci.yml/badge.svg)](https://github.com/devilnevecry/stegacrypt/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Version](https://img.shields.io/github/v/tag/devilnevecry/stegacrypt?label=version&sort=semver)
 ![License](https://img.shields.io/badge/license-GPL--3.0-green)
 
@@ -28,7 +28,7 @@ flowchart LR
 
 ## Установка
 
-Нужен Python 3.9 или новее.
+Нужен Python 3.10 или новее.
 
 ```bash
 git clone https://github.com/devilnevecry/stegacrypt.git

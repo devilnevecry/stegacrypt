@@ -7,7 +7,7 @@ name = "stegacrypt"
 version = "2.0.0"
 description = "Encrypt a message with RSA+AES and hide it in a PNG image (LSB steganography)"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "GPL-3.0-only" }
 authors = [{ name = "devilnevecry" }]
 keywords = ["steganography", "encryption", "rsa", "aes-gcm", "png"]
@@ -40,7 +40,7 @@ addopts = "-q"
 
 [tool.ruff]
 line-length = 100
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

@@ -32,7 +32,7 @@ def test_roundtrip_at_full_capacity():
 def test_only_lsb_changes():
     img = _noise((40, 40))
     out = stego.embed(img, b"hello world" * 10)
-    diffs = [abs(a - b) for a, b in zip(img.tobytes(), out.tobytes())]
+    diffs = [abs(a - b) for a, b in zip(img.tobytes(), out.tobytes(), strict=True)]
     assert max(diffs) <= 1
 
 
